@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b14">
+<title>WorldConnect | Connect Beyond Borders</title>
+<style>
+:root{
+--bg:#090b14;--panel:#141827;--panel2:#1c2437;--line:#2b354d;
+--white:#f5f7ff;--muted:#9caac0;--blue:#438cff;
+--cyan:#56d5ff;--pink:#ef4f9b;--green:#30d6a0
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header{
+height:65px;position:sticky;top:0;z-index:20;
+display:flex;align-items:center;justify-content:space-between;
+gap:15px;padding:0 4%;background:#101522ee;
+border-bottom:1px solid var(--line);backdrop-filter:blur(15px)
+}
+.logo{font-size:21px;font-weight:900;color:var(--cyan);white-space:nowrap}
+.logo span{color:white}
+.searchbox{max-width:430px;width:100%;position:relative}
+.searchbox input{
+width:100%;background:#202638;border:1px solid #34415b;
+border-radius:25px;color:white;padding:11px 15px 11px 38px;outline:none
+}
+.searchbox:before{content:"⌕";position:absolute;left:14px;top:5px;font-size:24px;color:#aab7ce}
+.header-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{background:none;border:0;color:white;font-size:23px;padding:5px}
+.header-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--blue);cursor:pointer}
+.layout{max-width:1450px;margin:auto;display:grid;grid-template-columns:210px minmax(0,680px) 260px;gap:22px;padding:22px}
+.leftbar,.rightbar{position:sticky;top:85px;height:calc(100vh - 100px);overflow:auto;scrollbar-width:none}
+.leftbar h3,.rightbar h3{font-size:13px;color:var(--muted);padding-left:10px}
+.nav-btn{
+display:flex;align-items:center;gap:13px;width:100%;padding:14px 12px;
+background:transparent;border:0;color:#d4ddef;text-align:left;
+border-radius:11px;font-size:14px;margin-bottom:4px
+}
+.nav-btn:hover,.nav-btn.active{background:#1b2941;color:var(--cyan)}
+.nav-btn .ico{font-size:21px;width:25px;text-align:center}
+.primary{
+background:linear-gradient(110deg,#2879f6,#8b53ed);
+border:0;color:white;padding:12px 17px;border-radius:10px;font-weight:bold
+}
+.create-btn{width:100%;margin:12px 0}
+main{min-width:0;min-height:80vh}
+.page-title{font-size:24px;margin:3px 0 7px}
+.subtext{color:var(--muted);font-size:13px;line-height:1.6}
+.panel,.right-card{
+background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px
+}
+.right-card{margin-bottom:15px}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:14px 2px 20px}
+.story{border:0;background:none;color:white;min-width:67px;text-align:center;padding:0}
+.story-ring{width:61px;height:61px;border-radius:50%;padding:3px;margin:auto;border:2px solid #c04fe6}
+.story-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--bg)}
+.story.own .story-ring{border:2px dashed var(--cyan)}
+.story-name{display:block;margin-top:7px;color:#c5cee0;font-size:11px;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed-tabs{display:flex;gap:9px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:15px}
+.tab{background:transparent;color:var(--muted);border:0;padding:8px 14px;border-radius:20px}
+.tab.active{background:#1d3150;color:#73ceff}
+.post{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden;margin-bottom:17px}
+.post-head{display:flex;align-items:center;gap:10px;padding:13px 14px}
+.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#26334b}
+.post-user{font-size:13px;font-weight:bold}
+.post-location{font-size:11px;color:var(--muted);margin-top:4px}
+.post-more{margin-left:auto;background:none;border:0;color:#aeb9cc;font-size:22px}
+.post-media{width:100%;max-height:620px;display:block;object-fit:cover;background:#0b0e18}
+.post-video{width:100%;max-height:620px;display:block;background:#000}
+.post-buttons{display:flex;align-items:center;gap:16px;padding:11px 14px 4px}
+.action{background:none;border:0;color:white;font-size:24px;padding:0}
+.action.liked{color:#ff4b88}
+.action.saved{color:var(--cyan)}
+.action.share{margin-left:auto}
+.post-stats{font-size:12px;font-weight:bold;padding:0 14px}
+.post-caption{padding:5px 14px 14px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.post-caption strong{margin-right:5px}
+.comment-preview{background:none;border:0;color:var(--muted);padding:5px 0;font-size:12px}
+.post-time{font-size:10px;color:var(--muted);padding:0 14px 13px}
+.person{display:flex;align-items:center;gap:9px;margin:14px 0}
+.person img{width:37px;height:37px;border-radius:50%;object-fit:cover}
+.person-info{min-width:0;font-size:12px}
+.person-info small{display:block;color:var(--muted);margin-top:4px}
+.follow-btn{margin-left:auto;background:none;color:var(--cyan);border:0;font-weight:bold;font-size:12px}
+.trend{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.trend:last-child{border:0}
+.empty{text-align:center;padding:40px 18px;background:var(--panel);border:1px dashed #36415e;border-radius:15px;color:var(--muted)}
+.empty .big{font-size:45px}
+.grid-posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.grid-post{aspect-ratio:1;overflow:hidden;background:#171d2c;cursor:pointer}
+.grid-post img,.grid-post video{width:100%;height:100%;object-fit:cover}
+.grid-post:hover{opacity:.8}
+.reel-card{position:relative;max-width:430px;height:min(72vh,690px);min-height:430px;background:#171c2a;border-radius:17px;overflow:hidden;margin:0 auto 20px}
+.reel-card video{width:100%;height:100%;object-fit:cover;background:#000}
+.reel-overlay{position:absolute;inset:0;background:linear-gradient(transparent 55%,#000c);pointer-events:none}
+.reel-info{position:absolute;bottom:18px;left:15px;right:65px;text-shadow:0 2px 5px #000}
+.reel-side{position:absolute;right:12px;bottom:25px;display:grid;gap:17px;text-align:center}
+.reel-side button{background:#0008;border:0;border-radius:50%;width:42px;height:42px;color:white;font-size:21px}
+.profile-cover{height:140px;border-radius:14px;background:linear-gradient(120deg,#153b74,#682d8e,#cf4387);margin-bottom:-43px}
+.profile-top{padding:0 18px 15px}
+.profile-large{width:88px;height:88px;border-radius:50%;border:4px solid var(--panel);object-fit:cover}
+.profile-counts{display:flex;gap:24px;margin:17px 0;color:var(--muted);font-size:12px}
+.profile-counts strong{display:block;font-size:18px;color:white;margin-bottom:4px}
+.form-input,.form-area{
+width:100%;background:#0c1220;color:white;border:1px solid #34415d;
+border-radius:9px;padding:12px;margin:7px 0 13px;outline:none
+}
+.form-area{min-height:85px;resize:vertical}
+label{display:block;font-size:12px;color:#c6d1e6;margin-top:8px}
+.message-layout{display:grid;grid-template-columns:135px 1fr;min-height:400px}
+.chat-person{display:block;width:100%;background:none;border:0;text-align:left;color:white;padding:12px 4px;border-bottom:1px solid var(--line)}
+.chat-window{padding:8px 12px;display:flex;flex-direction:column;min-width:0}
+.chat-messages{flex:1;min-height:250px;max-height:350px;overflow:auto}
+.bubble{background:#26344e;border-radius:13px;padding:10px 12px;margin:9px 0;max-width:85%;font-size:13px;line-height:1.5}
+.bubble.mine{background:#246ed1;margin-left:auto}
+.message-form{display:flex;gap:6px}
+.message-form input{min-width:0;flex:1}
+.notice-item{display:flex;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);font-size:13px}
+.notice-item img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px}
+.small{font-size:11px;color:var(--muted);line-height:1.6}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:50;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-box{width:100%;max-width:510px;max-height:90vh;overflow:auto;background:#151b2b;border:1px solid #394663;border-radius:16px;padding:20px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.close{background:none;border:0;color:white;font-size:25px}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#20334c;color:white;border:1px solid #3d5a80;border-radius:25px;padding:12px 18px;z-index:100;display:none;font-size:13px}
+.mobile-nav{display:none}
+@media(max-width:1100px){
+.layout{grid-template-columns:190px minmax(0,1fr);max-width:900px}
+.rightbar{display:none}
+}
+@media(max-width:700px){
+header{padding:0 11px;height:59px;gap:8px}
+.logo{font-size:17px}
+.searchbox{max-width:none}
+.searchbox input{font-size:12px;padding:9px 8px 9px 32px}
+.searchbox:before{left:10px;top:4px}
+.header-actions{gap:3px}
+.hide-mobile{display:none}
+.layout{display:block;padding:12px 9px}
+.leftbar,.rightbar{display:none}
+main{padding-bottom:72px}
+.post{border-radius:12px}
+.mobile-nav{
+position:fixed;bottom:0;left:0;right:0;height:62px;
+background:#111725f5;border-top:1px solid var(--line);
+display:flex;justify-content:space-around;align-items:center;z-index:30
+}
+.mobile-nav button{border:0;background:none;color:white;font-size:23px;padding:8px}
+.grid-posts{gap:3px}
+.message-layout{grid-template-columns:100px 1fr}
+.profile-counts{gap:17px}
+.reel-card{height:70vh;min-height:430px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">WORLD<span>CONNECT</span></div>
+ <div class="searchbox">
+  <input id="globalSearch" type="search" placeholder="Search the world..." onkeydown="if(event.key==='Enter')runSearch()">
+ </div>
+ <div class="header-actions">
+  <button class="icon-btn" onclick="openCreate()">＋</button>
+  <button class="icon-btn" onclick="navigate('notifications')">♧</button>
+  <button class="icon-btn hide-mobile" onclick="navigate('messages')">✉</button>
+  <img class="header-avatar" id="headerAvatar" alt="My profile" onclick="navigate('profile')">
+ </div>
+</header>
+
+<div class="layout">
+ <aside class="leftbar">
+  <h3>YOUR WORLD</h3>
+  <div id="sideNav"></div>
+  <button class="primary create-btn" onclick="openCreate()">＋ Create Post</button>
+  <p class="small">Connect beyond borders. Discover the world.</p>
+ </aside>
+
+ <main id="app"></main>
+
+ <aside class="rightbar" id="rightbar"></aside>
+</div>
+
+<nav class="mobile-nav">
+ <button onclick="navigate('home')">⌂</button>
+ <button onclick="navigate('explore')">⌕</button>
+ <button onclick="openCreate()">⊕</button>
+ <button onclick="navigate('reels')">▷</button>
+ <button onclick="navigate('profile')">◉</button>
+</nav>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+ <div class="modal-box">
+  <div class="modal-head">
+   <strong id="modalTitle">WorldConnect</strong>
+   <button class="close" onclick="closeModal()">×</button>
+  </div>
+  <div id="modalContent"></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY="worldconnect_complete_v2";
+const ME="me";
+
+const samplePosts=[
+{
+ id:"p1",userId:"alex",user:"Alex Morgan",country:"United Kingdom",
+ avatar:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120",
+ image:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1000",
+ videoUrl:"",caption:"A little reminder that there is so much beauty in this world. Where are you watching from? 🌍 #travel #world",
+ baseLikes:1240,likes:[],comments:[{user:"Maria",text:"Beautiful view!"}],
+ createdAt:Date.now()-3600000
+},
+{
+ id:"p2",userId:"maria",user:"Maria Silva",country:"Brazil",
+ avatar:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=120",
+ image:"https://images.unsplash.com/photo-1483729558449-99ef09a8c325?w=1000",
+ videoUrl:"",caption:"Sunshine, happiness and beautiful memories! ☀️ #brazil #goodvibes",
+ baseLikes:856,likes:[],comments:[],createdAt:Date.now()-7200000
+},
+{
+ id:"p3",userId:"james",user:"James Kim",country:"South Korea",
+ avatar:"https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=120",
+ image:"https://images.unsplash.com/photo-1517154421773-0529f29ea451?w=1000",
+ videoUrl:"",caption:"Exploring another amazing city. Who wants to visit? ❤️ #culture #explore",
+ baseLikes:2100,likes:[],comments:[],createdAt:Date.now()-14400000
+},
+{
+ id:"p4",userId:"sophia",user:"Sophia Williams",country:"France",
+ avatar:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=120",
+ image:"https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1000",
+ videoUrl:"",caption:"Paris will always have a special place in my heart. 🇫🇷 #paris #travel",
+ baseLikes:987,likes:[],comments:[],createdAt:Date.now()-86400000
+}
+];
+
+const sampleStories=[
+{id:"s1",user:"Alex Morgan",avatar:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120",image:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900",text:"Hello from London!",createdAt:Date.now()},
+{id:"s2",user:"Maria Silva",avatar:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=120",image:"https://images.unsplash.com/photo-1483729558449-99ef09a8c325?w=900",text:"Sunny day!",createdAt:Date.now()},
+{id:"s3",user:"James Kim",avatar:"https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=120",image:"https://images.unsplash.com/photo-1517154421773-0529f29ea451?w=900",text:"Discovering new places.",createdAt:Date.now()},
+{id:"s4",user:"Sophia Williams",avatar:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=120",image:"https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=900",text:"Bonjour!",createdAt:Date.now()}
+];
+
+const people=[
+{id:"alex",name:"Alex Morgan",country:"United Kingdom",avatar:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120",bio:"Traveller and photographer."},
+{id:"maria",name:"Maria Silva",country:"Brazil",avatar:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=120",bio:"Sharing sunshine and culture."},
+{id:"james",name:"James Kim",country:"South Korea",avatar:"https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=120",bio:"Technology and travel fan."},
+{id:"sophia",name:"Sophia Williams",country:"France",avatar:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=120",bio:"Art, food and travel."}
+];
+
+function initialState(){
+ return {
+  posts:samplePosts,
+  stories:sampleStories,
+  following:[],
+  saved:[],
+  notifications:[],
+  messages:[
+   {from:"Alex Morgan",to:ME,text:"Welcome to WorldConnect! This is a demo conversation.",time:Date.now()-60000}
+  ],
+  profile:{
+   name:"WorldConnect Member",
+   country:"Zimbabwe",
+   bio:"Exploring the world one connection at a time.",
+   avatar:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200"
+  },
+  settings:{private:false}
+ };
+}
+
+function loadState(){
+ try{
+  const raw=localStorage.getItem(STORAGE_KEY);
+  if(!raw)return initialState();
+  const data=JSON.parse(raw);
+  const base=initialState();
+  return {
+   ...base,
+   ...data,
+   profile:{...base.profile,...(data.profile||{})},
+   settings:{...base.settings,...(data.settings||{})}
+  };
+ }catch(error){
+  return initialState();
+ }
+}
+
+let state=loadState();
+let currentPage="home";
+let feedMode="for-you";
+let activeChat="Alex Morgan";
+let toastTimer=null;
+
+/* Only accept complete HTTPS URLs. This is the corrected URL function. */
+function safeUrl(value){
+ if(!value)return "";
+ const text=String(value).trim();
+ if(!/^https:\/\//i.test(text))return "";
+ try{
+  const url=new URL(text);
+  return url.protocol==="https:"?url.href:"";
+ }catch(error){
+  return "";
+ }
+}
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,function(char){
+  return {
+   "&":"&amp;","<":"&lt;",">":"&gt;",
+   '"':"&quot;","'":"&#39;"
+  }[char];
+ });
+}
+
+function saveState(){
+ try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+  return true;
+ }catch(error){
+  showToast("Browser storage is full. Try smaller images.");
+  return false;
+ }
+}
+
+function showToast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;
+ el.style.display="block";
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){el.style.display="none"},2600);
+}
+
+function timeAgo(time){
+ const seconds=Math.max(0,Math.floor((Date.now()-time)/1000));
+ if(seconds<60)return "just now";
+ if(seconds<3600)return Math.floor(seconds/60)+"m ago";
+ if(seconds<86400)return Math.floor(seconds/3600)+"h ago";
+ return Math.floor(seconds/86400)+"d ago";
+}
+
+function addNotification(text,avatar){
+ state.notifications.unshift({
+  id:"n"+Date.now()+Math.random(),
+  text:text,
+  avatar:avatar||state.profile.avatar,
+  time:Date.now(),
+  read:false
+ });
+ state.notifications=state.notifications.slice(0,60);
+ saveState();
+}
+
+function renderNavItem(page,icon,label){
+ return `<button class="nav-btn ${currentPage===page?"active":""}" onclick="navigate('${page}')"><span class="ico">${icon}</span>${label}</button>`;
+}
+
+function renderShell(){
+ document.getElementById("sideNav").innerHTML=
+  renderNavItem("home","⌂","Home")+
+  renderNavItem("explore","⌕","Explore")+
+  renderNavItem("reels","▷","Reels")+
+  renderNavItem("messages","✉","Messages")+
+  renderNavItem("notifications","♧","Notifications")+
+  renderNavItem("saved","▣","Saved")+
+  renderNavItem("profile","◉","My Profile")+
+  renderNavItem("settings","⚙","Settings");
+
+ document.getElementById("headerAvatar").src=
+  safeUrl(state.profile.avatar)||"https://placehold.co/100x100/26334b/ffffff?text=Me";
+
+ renderRightbar();
+}
+
+function renderRightbar(){
+ const suggestions=people.filter(p=>!state.following.includes(p.id));
+ document.getElementById("rightbar").innerHTML=`
+  <div class="right-card">
+   <h3>🌍 Discover the world</h3>
+   <p class="subtext">Find new friends, cultures and communities beyond borders.</p>
+  </div>
+  <div class="right-card">
+   <h3>People you may know</h3>
+   ${suggestions.map(p=>`
+    <div class="person">
+     <img src="${esc(p.avatar)}" alt="">
+     <div class="person-info"><b>${esc(p.name)}</b><small>${esc(p.country)}</small></div>
+     <button class="follow-btn" onclick="toggleFollow('${p.id}')">Follow</button>
+    </div>
+   `).join("")||'<p class="small">You follow everyone in this sample list.</p>'}
+  </div>
+  <div class="right-card">
+   <h3>Trending worldwide</h3>
+   ${["Travel","Music","Technology","Culture","Photography"].map((tag,i)=>`
+    <div class="trend">
+     <span class="small">Trending · ${i+1}</span>
+     <strong style="display:block;color:var(--cyan);margin:4px 0">#${tag}</strong>
+     <span class="small">Explore ${tag.toLowerCase()} posts</span>
+    </div>
+   `).join("")}
+  </div>
+  <p class="small">WorldConnect · Connecting people everywhere.</p>`;
+}
+
+function navigate(page){
+ currentPage=page;
+ if(page==="notifications"){
+  state.notifications.forEach(n=>n.read=true);
+  saveState();
+ }
+ render();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function render(){
+ renderShell();
+ const pages={
+  home:renderHome,
+  explore:renderExplore,
+  reels:renderReels,
+  messages:renderMessages,
+  notifications:renderNotifications,
+  saved:renderSaved,
+  profile:renderProfile,
+  settings:renderSettings
+ };
+ document.getElementById("app").innerHTML=(pages[currentPage]||renderHome)();
+}
+
+function renderStories(){
+ const fresh=state.stories.filter(s=>Date.now()-s.createdAt<86400000);
+ return `<div class="stories">
+  <button class="story own" onclick="openStoryCreate()">
+   <div class="story-ring"><img src="${esc(state.profile.avatar)}" alt=""></div>
+   <span class="story-name">＋ Your story</span>
+  </button>
+  ${fresh.map(s=>`
+   <button class="story" onclick="viewStory('${s.id}')">
+    <div class="story-ring"><img src="${esc(s.avatar)}" alt=""></div>
+    <span class="story-name">${esc(s.user)}</span>
+   </button>
+  `).join("")}
+ </div>`;
+}
+
+function renderPostMedia(post){
+ const video=safeUrl(post.videoUrl);
+ if(video){
+  return `<video class="post-video" src="${esc(video)}" controls playsinline preload="metadata"></video>`;
+ }
+ const image=safeUrl(post.image);
+ if(image){
+  return `<img class="post-media" src="${esc(image)}" alt="Post by ${esc(post.user)}" loading="lazy">`;
+ }
+ return "";
+}
+
+function renderPost(post){
+ const liked=(post.likes||[]).includes(ME);
+ const saved=state.saved.includes(post.id);
+ const count=(post.baseLikes||0)+(post.likes||[]).length;
+ const comments=post.comments||[];
+
+ return `<article class="post">
+  <div class="post-head">
+   <img class="avatar" src="${esc(post.avatar)}" alt="">
+   <div>
+    <div class="post-user">${esc(post.user)}</div>
+    <div class="post-location">📍 ${esc(post.country||"Worldwide")} · ${timeAgo(post.createdAt||Date.now())}</div>
+   </div>
+   <button class="post-more" onclick="postMenu('${post.id}')">···</button>
+  </div>
+  ${renderPostMedia(post)}
+  <div class="post-buttons">
+   <button class="action ${liked?"liked":""}" onclick="toggleLike('${post.id}')">${liked?"♥":"♡"}</button>
+   <button class="action" onclick="openComments('${post.id}')">▢</button>
+   <button class="action share" onclick="sharePost('${post.id}')">↗</button>
+   <button class="action ${saved?"saved":""}" onclick="toggleSave('${post.id}')">${saved?"▣":"♧"}</button>
+  </div>
+  <div class="post-stats">${count.toLocaleString()} likes</div>
+  <div class="post-caption">
+   <strong>${esc(post.user)}</strong>${esc(post.caption)}
+   <br><button class="comment-preview" onclick="openComments('${post.id}')">View all ${comments.length} comments</button>
+  </div>
+  <div class="post-time">${new Date(post.createdAt||Date.now()).toLocaleDateString()}</div>
+ </article>`;
+}
+
+function renderHome(){
+ let list=[...state.posts].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ if(feedMode==="following"){
+  list=list.filter(p=>p.userId===ME||state.following.includes(p.userId));
+ }
+ return `<h1 class="page-title">Home</h1>
+  <p class="subtext">Your window to the world.</p>
+  ${renderStories()}
+  <div class="feed-tabs">
+   <button class="tab ${feedMode==="for-you"?"active":""}" onclick="setFeedMode('for-you')">For You</button>
+   <button class="tab ${feedMode==="following"?"active":""}" onclick="setFeedMode('following')">Following</button>
+  </div>
+  ${list.length?list.map(renderPost).join(""):`
+   <div class="empty"><div class="big">🌍</div><h3>Your world is waiting</h3>
+   <p>Follow people to see their posts here.</p>
+   <button class="primary" onclick="navigate('explore')">Discover people</button></div>
+  `}`;
+}
+
+function setFeedMode(mode){
+ feedMode=mode;
+ render();
+}
+
+function renderExplore(){
+ return `<h1 class="page-title">Explore 🌍</h1>
+  <p class="subtext">Discover people, places and ideas around the world.</p>
+  <input class="form-input" id="exploreSearch" placeholder="Search names, countries, captions and hashtags..." oninput="filterExplore(this.value)">
+  <h3>People to discover</h3>
+  <div class="grid-posts" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:20px">
+   ${people.map(p=>`
+    <div class="panel" style="display:flex;gap:9px;align-items:center;padding:10px">
+     <img class="avatar" src="${esc(p.avatar)}" alt="">
+     <div style="min-width:0">
+      <b style="font-size:12px">${esc(p.name)}</b>
+      <div class="small">${esc(p.country)}</div>
+      <button class="follow-btn" onclick="toggleFollow('${p.id}')">${state.following.includes(p.id)?"Following":"＋ Follow"}</button>
+     </div>
+    </div>
+   `).join("")}
+  </div>
+  <h3>Community posts</h3>
+  <div class="grid-posts" id="exploreGrid">${explorePostGrid(state.posts)}</div>`;
+}
+
+function explorePostGrid(posts){
+ return posts.map(p=>`
+  <div class="grid-post" onclick="openPost('${p.id}')">
+   ${p.videoUrl?
+    `<video src="${esc(safeUrl(p.videoUrl))}" muted></video>`:
+    `<img src="${esc(safeUrl(p.image))}" alt="">`}
+  </div>
+ `).join("")||'<p class="small">No matching posts found.</p>';
+}
+
+function filterExplore(query){
+ const grid=document.getElementById("exploreGrid");
+ if(!grid)return;
+ const list=state.posts.filter(p=>
+  (p.caption+" "+p.user+" "+p.country).toLowerCase().includes(query.toLowerCase())
+ );
+ grid.innerHTML=explorePostGrid(list);
+}
+
+function runSearch(){
+ const query=document.getElementById("globalSearch").value.trim();
+ navigate("explore");
+ const input=document.getElementById("exploreSearch");
+ if(input){
+  input.value=query;
+  filterExplore(query);
+ }
+}
+
+function renderReels(){
+ const reels=state.posts.filter(p=>p.videoUrl&&safeUrl(p.videoUrl));
+ return `<h1 class="page-title">World Reels ▶</h1>
+  <p class="subtext">Short videos from the global community.</p>
+  <button class="primary" onclick="openCreate('reel')">＋ Create a Reel</button>
+  ${reels.length?reels.map(p=>`
+   <div class="reel-card">
+    <video src="${esc(safeUrl(p.videoUrl))}" controls playsinline loop></video>
+    <div class="reel-overlay"></div>
+    <div class="reel-info">
+     <b>${esc(p.user)}</b><p>${esc(p.caption)}</p><small>${esc(p.country)}</small>
+    </div>
+    <div class="reel-side">
+     <button onclick="toggleLike('${p.id}')">♥</button>
+     <button onclick="openComments('${p.id}')">▢</button>
+     <button onclick="sharePost('${p.id}')">↗</button>
+    </div>
+   </div>
+  `).join(""):`
+   <div class="empty" style="margin-top:20px">
+    <div class="big">🎬</div><h3>Your Reels space</h3>
+    <p>Add a publicly accessible HTTPS MP4 video link to create your first Reel.</p>
+    <button class="primary" onclick="openCreate('reel')">Create your first Reel</button>
+   </div>
+  `}`;
+}
+
+function renderMessages(){
+ const names=["Alex Morgan","Maria Silva","James Kim","Sophia Williams"];
+ const selected=names.includes(activeChat)?activeChat:"Alex Morgan";
+ const chat=state.messages.filter(m=>
+  (m.from===selected&&m.to===ME)||(m.from===ME&&m.to===selected)
+ );
+ return `<h1 class="page-title">Messages ✉</h1>
+  <p class="subtext">Your demo inbox.</p>
+  <div class="panel message-layout">
+   <div>${names.map(n=>`
+    <button class="chat-person" onclick="openChat('${n}')">${n}</button>
+   `).join("")}</div>
+   <div class="chat-window">
+    <b>${esc(selected)}</b>
+    <div class="chat-messages" id="chatMessages">
+     ${chat.map(m=>`
+      <div class="bubble ${m.from===ME?"mine":""}">
+       ${esc(m.text)}<div class="small">${timeAgo(m.time)}</div>
+      </div>
+     `).join("")||'<p class="small">Start a conversation.</p>'}
+    </div>
+    <form class="message-form" onsubmit="sendMessage(event)">
+     <input id="chatInput" placeholder="Write a message..." required maxlength="500">
+     <button class="primary">Send</button>
+    </form>
+   </div>
+  </div>
+  <p class="small">These messages stay in this browser. They are not delivered to other people yet.</p>`;
+}
+
+function openChat(name){
+ activeChat=name;
+ render();
+}
+
+function sendMessage(event){
+ event.preventDefault();
+ const input=document.getElementById("chatInput");
+ const text=input.value.trim();
+ if(!text)return;
+ state.messages.push({from:ME,to:activeChat,text,time:Date.now()});
+ saveState();
+ render();
+}
+
+function renderNotifications(){
+ return `<h1 class="page-title">Notifications ♧</h1>
+  <p class="subtext">Updates from your activity.</p>
+  <div class="panel">
+   ${state.notifications.length?
+    state.notifications.map(n=>`
+     <div class="notice-item">
+      <img src="${esc(n.avatar)}" alt="">
+      <div>${esc(n.text)}<div class="small">${timeAgo(n.time)}</div></div>
+     </div>
+    `).join(""):
+    `<div class="empty"><div class="big">🔔</div><h3>You're all caught up</h3><p>New activity will appear here.</p></div>`
+   }
+  </div>`;
+}
+
+function renderSaved(){
+ const list=state.posts.filter(p=>state.saved.includes(p.id));
+ return `<h1 class="page-title">Saved Posts ▣</h1>
+  <p class="subtext">Posts you've bookmarked.</p>
+  ${list.length?list.map(renderPost).join(""):`
+   <div class="empty"><div class="big">🔖</div><h3>No saved posts yet</h3>
+   <p>Tap the bookmark icon on a post to save it here.</p></div>
+  `}`;
+}
+
+function renderProfile(){
+ const mine=state.posts.filter(p=>p.userId===ME);
+ return `<div class="profile-cover"></div>
+  <div class="profile-top">
+   <img class="profile-large" src="${esc(state.profile.avatar)}" alt="">
+   <button class="primary" style="float:right;margin-top:12px" onclick="openEditProfile()">Edit Profile</button>
+   <h2>${esc(state.profile.name)}</h2>
+   <div class="subtext">${esc(state.profile.country)}</div>
+   <p class="subtext">${esc(state.profile.bio)}</p>
+   <div class="profile-counts">
+    <div><strong>${mine.length}</strong>Posts</div>
+    <div><strong>0</strong>Followers</div>
+    <div><strong>${state.following.length}</strong>Following</div>
+   </div>
+  </div>
+  <div class="feed-tabs"><button class="tab active">Posts</button></div>
+  <div class="grid-posts">
+   ${mine.map(p=>`
+    <div class="grid-post" onclick="openPost('${p.id}')">
+     ${p.videoUrl?
+      `<video src="${esc(safeUrl(p.videoUrl))}" muted></video>`:
+      `<img src="${esc(safeUrl(p.image))}" alt="">`}
+    </div>
+   `).join("")||'<p class="small">Your posts will appear here.</p>'}
+  </div>`;
+}
+
+function renderSettings(){
+ return `<h1 class="page-title">Settings ⚙</h1>
+  <p class="subtext">Manage your demo experience.</p>
+  <div class="panel">
+   <div class="setting-row">
+    <div><b>Private profile (demo)</b><div class="small">This does not control online access.</div></div>
+    <input style="width:22px" type="checkbox" ${state.settings.private?"checked":""} onchange="togglePrivacy(this.checked)">
+   </div>
+   <div class="setting-row">
+    <div><b>Export demo data</b><div class="small">Download your local posts and profile.</div></div>
+    <button class="primary" onclick="exportData()">Export</button>
+   </div>
+   <div class="setting-row">
+    <div><b>Reset demo</b><div class="small">Restore sample data on this browser.</div></div>
+    <button class="primary" style="background:#9e3458" onclick="resetData()">Reset</button>
+   </div>
+  </div>
+  <div class="panel" style="margin-top:15px">
+   <h3>About WorldConnect</h3>
+   <p class="subtext">This is a browser prototype. Real registration, online uploads, shared posts, cross-device messaging and server-side privacy will be added with a secure backend.</p>
+  </div>`;
+}
+
+function togglePrivacy(value){
+ state.settings.private=value;
+ saveState();
+ showToast("Demo setting updated.");
+}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="worldconnect-demo-data.json";
+ a.click();
+ URL.revokeObjectURL(url);
+ showToast("Demo data exported.");
+}
+
+function resetData(){
+ if(!confirm("Reset WorldConnect demo data on this browser?"))return;
+ localStorage.removeItem(STORAGE_KEY);
+ state=initialState();
+ currentPage="home";
+ render();
+ showToast("Demo data reset.");
+}
+
+function toggleLike(id){
+ const post=state.posts.find(p=>p.id===id);
+ if(!post)return;
+ post.likes=post.likes||[];
+ const index=post.likes.indexOf(ME);
+ if(index>=0){
+  post.likes.splice(index,1);
+ }else{
+  post.likes.push(ME);
+  if(post.userId!==ME)addNotification("You liked "+post.user+"'s post.",state.profile.avatar);
+ }
+ saveState();
+ render();
+}
+
+function toggleSave(id){
+ const index=state.saved.indexOf(id);
+ if(index>=0){
+  state.saved.splice(index,1);
+  showToast("Removed from saved posts.");
+ }else{
+  state.saved.push(id);
+  showToast("Post saved.");
+ }
+ saveState();
+ render();
+}
+
+function toggleFollow(id){
+ if(state.following.includes(id)){
+  state.following=state.following.filter(x=>x!==id);
+  showToast("Unfollowed.");
+ }else{
+  state.following.push(id);
+  const person=people.find(p=>p.id===id);
+  addNotification("You started following "+(person?person.name:"this person")+".",person?person.avatar:"");
+  showToast("Following.");
+ }
+ saveState();
+ render();
+}
+
+function showModal(title,html){
+ document.getElementById("modalTitle").textContent=title;
+ document.getElementById("modalContent").innerHTML=html;
+ document.getElementById("modal").classList.add("open");
+}
+
+function closeModal(){
+ document.getElementById("modal").classList.remove("open");
+}
+
+function openComments(id){
+ const post=state.posts.find(p=>p.id===id);
+ if(!post)return;
+ const comments=post.comments||[];
+ showModal("Comments",`
+  <div id="commentList">
+   ${comments.map(c=>`
+    <div class="notice-item"><div><b>${esc(c.user)}</b><p>${esc(c.text)}</p></div></div>
+   `).join("")||'<p class="subtext">Be the first to comment.</p>'}
+  </div>
+  <form onsubmit="addComment(event,'${id}')">
+   <input class="form-input" id="commentText" maxlength="500" placeholder="Write a comment..." required>
+   <button class="primary">Post comment</button>
+  </form>
+ `);
+}
+
+function addComment(event,id){
+ event.preventDefault();
+ const input=document.getElementById("commentText");
+ const text=input.value.trim();
+ const post=state.posts.find(p=>p.id===id);
+ if(!post||!text)return;
+ post.comments=post.comments||[];
+ post.comments.push({user:state.profile.name,text:text});
+ if(post.userId!==ME)addNotification("New comment on "+post.user+"'s post.",state.profile.avatar);
+ saveState();
+ openComments(id);
+}
+
+function sharePost(id){
+ const url=location.href.split("#")[0]+"#post-"+encodeURIComponent(id);
+ if(navigator.share){
+  navigator.share({title:"WorldConnect post",text:"Check out this WorldConnect post.",url:url}).catch(()=>{});
+ }else if(navigator.clipboard){
+  navigator.clipboard.writeText(url).then(()=>showToast("Post link copied.")).catch(()=>showToast("Share this page with your friends."));
+ }else{
+  showToast("Share this page with your friends.");
+ }
+}
+
+function postMenu(id){
+ showModal("Post options",`
+  <button class="nav-btn" onclick="sharePost('${id}');closeModal()">↗ Share post</button>
+  <button class="nav-btn" onclick="toggleSave('${id}');closeModal()">▣ Save or unsave post</button>
+  <button class="nav-btn" onclick="closeModal()">Close</button>
+ `);
+}
+
+function openPost(id){
+ const post=state.posts.find(p=>p.id===id);
+ if(!post)return;
+ showModal("Community post",renderPost(post));
+}
+
+function openCreate(type){
+ const isReel=type==="reel";
+ showModal(isReel?"Create a Reel":"Create a Post",`
+  <p class="subtext">Share something with the WorldConnect community.</p>
+  <form onsubmit="submitPost(event,'${isReel?"reel":"post"}')">
+   <label>Caption</label>
+   <textarea class="form-area" id="newCaption" maxlength="1500" placeholder="What's happening in your world?" required></textarea>
+   <label>${isReel?"Public MP4 video URL":"Photo URL (optional)"}</label>
+   <input class="form-input" id="newMedia" type="url" placeholder="${isReel?"https://example.com/video.mp4":"https://example.com/photo.jpg"}" ${isReel?"required":""}>
+   <p class="small">${isReel?"Use a direct HTTPS link to a video your browser can play.":"Use a direct HTTPS image link. Text-only posts are allowed."}</p>
+   <button class="primary" style="width:100%">Publish ${isReel?"Reel":"Post"}</button>
+  </form>
+ `);
+}
+
+function submitPost(event,type){
+ event.preventDefault();
+ const caption=document.getElementById("newCaption").value.trim();
+ const media=document.getElementById("newMedia").value.trim();
+ if(!caption){showToast("Please write a caption.");return}
+ if(media&&!safeUrl(media)){showToast("Please enter a valid HTTPS link.");return}
+ if(type==="reel"&&(!media||!/\.(mp4|webm|ogg)(\?.*)?$/i.test(media))){
+  showToast("Please use a direct MP4, WebM or OGG video link.");
+  return;
+ }
+ const post={
+  id:"post"+Date.now(),
+  userId:ME,
+  user:state.profile.name,
+  country:state.profile.country,
+  avatar:state.profile.avatar,
+  image:type==="post"?media:"",
+  videoUrl:type==="reel"?media:"",
+  caption:caption,
+  baseLikes:0,
+  likes:[],
+  comments:[],
+  createdAt:Date.now()
+ };
+ state.posts.unshift(post);
+ saveState();
+ closeModal();
+ navigate("home");
+ showToast(type==="reel"?"Demo Reel added.":"Demo post added.");
+}
+
+function openEditProfile(){
+ showModal("Edit Your Profile",`
+  <form onsubmit="saveProfile(event)">
+   <label>Display name</label>
+   <input class="form-input" id="editName" maxlength="50" value="${esc(state.profile.name)}" required>
+   <label>Country</label>
+   <input class="form-input" id="editCountry" maxlength="60" value="${esc(state.profile.country)}" required>
+   <label>Profile picture HTTPS URL</label>
+   <input class="form-input" id="editAvatar" type="url" value="${esc(state.profile.avatar)}">
+   <label>Biography</label>
+   <textarea class="form-area" id="editBio" maxlength="180">${esc(state.profile.bio)}</textarea>
+   <button class="primary" style="width:100%">Save Profile</button>
+  </form>
+ `);
+}
+
+function saveProfile(event){
+ event.preventDefault();
+ const avatar=document.getElementById("editAvatar").value.trim();
+ if(avatar&&!safeUrl(avatar)){
+  showToast("Profile picture must use HTTPS.");
+  return;
+ }
+ state.profile.name=document.getElementById("editName").value.trim();
+ state.profile.country=document.getElementById("editCountry").value.trim();
+ state.profile.avatar=avatar||state.profile.avatar;
+ state.profile.bio=document.getElementById("editBio").value.trim();
+ state.posts.forEach(p=>{
+  if(p.userId===ME){
+   p.user=state.profile.name;
+   p.country=state.profile.country;
+   p.avatar=state.profile.avatar;
+  }
+ });
+ saveState();
+ closeModal();
+ render();
+ showToast("Profile updated.");
+}
+
+function openStoryCreate(){
+ showModal("Create a Story",`
+  <form onsubmit="submitStory(event)">
+   <label>Story text</label>
+   <textarea class="form-area" id="storyText" maxlength="250" placeholder="Share a moment..."></textarea>
+   <label>Image HTTPS URL (optional)</label>
+   <input class="form-input" id="storyImage" type="url" placeholder="https://example.com/photo.jpg">
+   <button class="primary" style="width:100%">Add Story</button>
+  </form>
+  <p class="small">Demo stories expire after 24 hours.</p>
+ `);
+}
+
+function submitStory(event){
+ event.preventDefault();
+ const text=document.getElementById("storyText").value.trim();
+ const image=document.getElementById("storyImage").value.trim();
+ if(!text&&!image){showToast("Add text or an image.");return}
+ if(image&&!safeUrl(image)){showToast("Use a valid HTTPS image URL.");return}
+ state.stories.unshift({
+  id:"story"+Date.now(),
+  user:state.profile.name,
+  avatar:state.profile.avatar,
+  image:image,
+  text:text,
+  createdAt:Date.now()
+ });
+ saveState();
+ closeModal();
+ render();
+ showToast("Story added to this demo.");
+}
+
+function viewStory(id){
+ const story=state.stories.find(s=>s.id===id);
+ if(!story)return;
+ const image=safeUrl(story.image);
+ showModal("Story · "+story.user,`
+  ${image?`<img src="${esc(image)}" style="width:100%;max-height:65vh;object-fit:contain;border-radius:10px" alt="">`:""}
+  <h3>${esc(story.text||"")}</h3>
+  <p class="small">Stories expire after 24 hours in this demo.</p>
+ `);
+}
+
+function init(){
+ state.stories=state.stories.filter(s=>Date.now()-s.createdAt<86400000);
+ saveState();
+ render();
+}
+
+init();
+</script>
+</body>
+</html>
