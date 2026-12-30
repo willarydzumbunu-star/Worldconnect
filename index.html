@@ -986,7 +986,108 @@ function init(){
  saveState();
  render();
 }
+// WORLDConnect REAL SUPABASE AUTHENTICATION
 
+const worldConnectSupabase = window.supabase.createClient(
+  "https://bnauxvdjxzarpigpnbtq.supabase.co",
+  "sb_publishable_bn_iD-hDrsSHh2dwBlt6eA_6zv9CMQU"
+);
+
+const authButton = document.createElement("button");
+
+authButton.className = "primary";
+authButton.textContent = "Sign Up / Login";
+authButton.style.cssText = "padding:10px 14px;border-radius:12px;margin-left:8px;";
+
+document.querySelector(".header-actions").appendChild(authButton);
+
+async function worldConnectAuth() {
+  const { data: sessionData } =
+    await worldConnectSupabase.auth.getSession();
+
+  const currentUser = sessionData.session?.user;
+
+  if (currentUser) {
+    const logout = confirm(
+      "Logged in as " + currentUser.email +
+      "\n\nPress OK to log out or Cancel to stay logged in."
+    );
+
+    if (logout) {
+      await worldConnectSupabase.auth.signOut();
+      showToast("You have logged out.");
+      updateWorldConnectAuth();
+    }
+
+    return;
+  }
+
+  const choice = prompt(
+    "WORLD CONNECT\n\n1 = Create account\n2 = Login"
+  );
+
+  if (choice !== "1" && choice !== "2") return;
+
+  const email = prompt("Enter your email address:");
+  if (!email) return;
+
+  const password = prompt("Enter your password:");
+  if (!password) return;
+
+  let result;
+
+  if (choice === "1") {
+    const displayName = prompt("Enter your display name:");
+
+    if (!displayName) return;
+
+    result = await worldConnectSupabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          display_name: displayName
+        },
+        emailRedirectTo: window.location.origin +
+          window.location.pathname
+      }
+    });
+  } else {
+    result = await worldConnectSupabase.auth.signInWithPassword({
+      email,
+      password
+    });
+  }
+
+  if (result.error) {
+    alert(result.error.message);
+    return;
+  }
+
+  if (choice === "1" && !result.data.session) {
+    alert("Account created! Check your email to confirm your account.");
+  } else {
+    alert("Welcome to WorldConnect!");
+  }
+
+  updateWorldConnectAuth();
+}
+
+async function updateWorldConnectAuth() {
+  const { data } = await worldConnectSupabase.auth.getSession();
+
+  authButton.textContent = data.session
+    ? "My Account"
+    : "Sign Up / Login";
+}
+
+authButton.addEventListener("click", worldConnectAuth);
+
+worldConnectSupabase.auth.onAuthStateChange(() => {
+  updateWorldConnectAuth();
+});
+
+updateWorldConnectAuth();
 init();
 </script>
 </body>
