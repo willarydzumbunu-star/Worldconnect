@@ -900,44 +900,120 @@ function submitPost(event,type){
 }
 
 function openEditProfile(){
- showModal("Edit Your Profile",`
-  <form onsubmit="saveProfile(event)">
-   <label>Display name</label>
-   <input class="form-input" id="editName" maxlength="50" value="${esc(state.profile.name)}" required>
-   <label>Country</label>
-   <input class="form-input" id="editCountry" maxlength="60" value="${esc(state.profile.country)}" required>
-   <label>Profile picture HTTPS URL</label>
-   <input class="form-input" id="editAvatar" type="url" value="${esc(state.profile.avatar)}">
-   <label>Biography</label>
-   <textarea class="form-area" id="editBio" maxlength="180">${esc(state.profile.bio)}</textarea>
-   <button class="primary" style="width:100%">Save Profile</button>
-  </form>
- `);
+  showModal("Edit Your Profile",`
+    <form onsubmit="saveProfile(event)">
+      <label>Display name</label>
+      <input class="form-input" id="editName" maxlength="50"
+        value="${esc(state.profile.name)}" required>
+
+      <label>Country</label>
+      <input class="form-input" id="editCountry" maxlength="60"
+        value="${esc(state.profile.country)}" required>
+
+      <label>Upload profile picture</label>
+      <input class="form-input" id="editAvatarFile"
+        type="file" accept="image/*">
+
+      <label>Or paste an image URL</label>
+      <input class="form-input" id="editAvatar" type="url"
+        value="${esc(state.profile.avatar)}">
+
+      <label>Biography</label>
+      <textarea class="form-area" id="editBio"
+        maxlength="180">${esc(state.profile.bio)}</textarea>
+
+      <button class="primary" id="saveProfileButton"
+        style="width:100%">Save Profile</button>
+    </form>
+    <p class="small">Maximum image size: 5 MB.</p>
+  `);
 }
 
-function saveProfile(event){
- event.preventDefault();
- const avatar=document.getElementById("editAvatar").value.trim();
- if(avatar&&!safeUrl(avatar)){
-  showToast("Profile picture must use HTTPS.");
-  return;
- }
- state.profile.name=document.getElementById("editName").value.trim();
- state.profile.country=document.getElementById("editCountry").value.trim();
- state.profile.avatar=avatar||state.profile.avatar;
- state.profile.bio=document.getElementById("editBio").value.trim();
- state.posts.forEach(p=>{
-  if(p.userId===ME){
-   p.user=state.profile.name;
-   p.country=state.profile.country;
-   p.avatar=state.profile.avatar;
+async function saveProfile(event){
+  event.preventDefault();
+
+  const button = document.getElementById("saveProfileButton");
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const file = document.getElementById("editAvatarFile").files[0];
+    let avatar = document.getElementById("editAvatar").value.trim();
+
+    if(file){
+      if(!file.type.startsWith("image/")){
+        throw new Error("Please select an image.");
+      }
+
+      if(file.size > 5 * 1024 * 1024){
+        throw new Error("Image must be smaller than 5 MB.");
+      }
+
+      const {data: userData, error: userError} =
+        await worldConnectSupabase.auth.getUser();
+
+      if(userError || !userData.user){
+        throw new Error("Please log in first.");
+      }
+
+      const extension = file.name.split(".").pop()
+        .toLowerCase().replace(/[^a-z0-9]/g,"");
+
+      const filePath = userData.user.id + "/" +
+        Date.now() + "." + extension;
+
+      const {error: uploadError} =
+        await worldConnectSupabase.storage
+          .from("avatars")
+          .upload(filePath, file, {
+            contentType: file.type,
+            upsert: false
+          });
+
+      if(uploadError) throw uploadError;
+
+      const {data: urlData} =
+        worldConnectSupabase.storage
+          .from("avatars")
+          .getPublicUrl(filePath);
+
+      avatar = urlData.publicUrl;
+    }
+
+    if(avatar && !safeUrl(avatar)){
+      throw new Error("Please use a valid HTTPS image URL.");
+    }
+
+    state.profile.name =
+      document.getElementById("editName").value.trim();
+
+    state.profile.country =
+      document.getElementById("editCountry").value.trim();
+
+    state.profile.avatar = avatar || state.profile.avatar;
+
+    state.profile.bio =
+      document.getElementById("editBio").value.trim();
+
+    state.posts.forEach(p => {
+      if(p.userId === ME){
+        p.user = state.profile.name;
+        p.country = state.profile.country;
+        p.avatar = state.profile.avatar;
+      }
+    });
+
+    saveState();
+    closeModal();
+    render();
+    showToast("Profile updated successfully!");
+
+  } catch(error) {
+    alert("Profile update failed: " + error.message);
+    button.disabled = false;
+    button.textContent = "Save Profile";
   }
- });
- saveState();
- closeModal();
- render();
- showToast("Profile updated.");
-}
+ }
 
 function openStoryCreate(){
  showModal("Create a Story",`
