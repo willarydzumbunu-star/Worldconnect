@@ -1008,40 +1008,7 @@ async function submitPost(event,type){
     button.textContent = "Publish " +
       (type === "reel" ? "Reel" : "Post");
   }
- }
 }
-
-function submitPost(event,type){
- event.preventDefault();
- const caption=document.getElementById("newCaption").value.trim();
- const media=document.getElementById("newMedia").value.trim();
- if(!caption){showToast("Please write a caption.");return}
- if(media&&!safeUrl(media)){showToast("Please enter a valid HTTPS link.");return}
- if(type==="reel"&&(!media||!/\.(mp4|webm|ogg)(\?.*)?$/i.test(media))){
-  showToast("Please use a direct MP4, WebM or OGG video link.");
-  return;
- }
- const post={
-  id:"post"+Date.now(),
-  userId:ME,
-  user:state.profile.name,
-  country:state.profile.country,
-  avatar:state.profile.avatar,
-  image:type==="post"?media:"",
-  videoUrl:type==="reel"?media:"",
-  caption:caption,
-  baseLikes:0,
-  likes:[],
-  comments:[],
-  createdAt:Date.now()
- };
- state.posts.unshift(post);
- saveState();
- closeModal();
- navigate("home");
- showToast(type==="reel"?"Demo Reel added.":"Demo post added.");
-}
-
 function openEditProfile(){
   showModal("Edit Your Profile",`
     <form onsubmit="saveProfile(event)">
