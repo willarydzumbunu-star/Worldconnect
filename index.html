@@ -851,21 +851,164 @@ function openPost(id){
  const post=state.posts.find(p=>p.id===id);
  if(!post)return;
  showModal("Community post",renderPost(post));
+}function openCreate(type){
+  const isReel = type === "reel";
+
+  showModal(isReel ? "Create a Reel" : "Create a Post", `
+    <p class="subtext">Share something with the world.</p>
+
+    <form onsubmit="submitPost(event,'${isReel ? "reel" : "post"}')">
+
+      <label>Caption</label>
+      <textarea class="form-area" id="newCaption"
+        maxlength="1500"
+        placeholder="What's happening in your world?"
+        required></textarea>
+
+      <label>${isReel ? "Choose a video" : "Choose a photo or video"}</label>
+
+      <input class="form-input" id="newMediaFile"
+        type="file"
+        accept="${isReel ? "video/mp4,video/webm" : "image/*,video/mp4,video/webm"}"
+        ${isReel ? "required" : ""}>
+
+      <p class="small">Maximum upload size: 50 MB.</p>
+
+      <label>Or use a media URL</label>
+      <input class="form-input" id="newMedia"
+        type="url" placeholder="https://example.com/media">
+
+      <button class="primary" id="publishPostButton"
+        style="width:100%">
+        Publish ${isReel ? "Reel" : "Post"}
+      </button>
+    </form>
+  `);
 }
 
-function openCreate(type){
- const isReel=type==="reel";
- showModal(isReel?"Create a Reel":"Create a Post",`
-  <p class="subtext">Share something with the WorldConnect community.</p>
-  <form onsubmit="submitPost(event,'${isReel?"reel":"post"}')">
-   <label>Caption</label>
-   <textarea class="form-area" id="newCaption" maxlength="1500" placeholder="What's happening in your world?" required></textarea>
-   <label>${isReel?"Public MP4 video URL":"Photo URL (optional)"}</label>
-   <input class="form-input" id="newMedia" type="url" placeholder="${isReel?"https://example.com/video.mp4":"https://example.com/photo.jpg"}" ${isReel?"required":""}>
-   <p class="small">${isReel?"Use a direct HTTPS link to a video your browser can play.":"Use a direct HTTPS image link. Text-only posts are allowed."}</p>
-   <button class="primary" style="width:100%">Publish ${isReel?"Reel":"Post"}</button>
-  </form>
- `);
+async function submitPost(event,type){
+  event.preventDefault();
+
+  const button = document.getElementById("publishPostButton");
+  const caption = document.getElementById("newCaption").value.trim();
+  const file = document.getElementById("newMediaFile").files[0];
+  let media = document.getElementById("newMedia").value.trim();
+
+  if(!caption){
+    showToast("Please write a caption.");
+    return;
+  }
+
+  if(file && media){
+    showToast("Choose a file or a URL, not both.");
+    return;
+  }
+
+  if(file){
+    if(file.size > 50 * 1024 * 1024){
+      showToast("File must be smaller than 50 MB.");
+      return;
+    }
+
+    if(type === "reel" && !file.type.startsWith("video/")){
+      showToast("Please select a video.");
+      return;
+    }
+
+    if(type === "post" &&
+       !file.type.startsWith("image/") &&
+       !file.type.startsWith("video/")){
+      showToast("Please select an image or video.");
+      return;
+    }
+
+    if(type === "reel" &&
+       !["video/mp4","video/webm"].includes(file.type)){
+      showToast("Use MP4 or WebM video.");
+      return;
+    }
+  }
+
+  if(media && !safeUrl(media)){
+    showToast("Please enter a valid HTTPS URL.");
+    return;
+  }
+
+  if(type === "reel" && !file && !media){
+    showToast("Please choose a video.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Uploading...";
+
+  try {
+    let mediaType = "";
+
+    if(file){
+      const {data:userData,error:userError} =
+        await worldConnectSupabase.auth.getUser();
+
+      if(userError || !userData.user){
+        throw new Error("Please log in before uploading.");
+      }
+
+      const extension = file.name.split(".").pop()
+        .toLowerCase().replace(/[^a-z0-9]/g,"");
+
+      const filePath = userData.user.id +
+        "/posts/" + Date.now() + "." + extension;
+
+      const {error:uploadError} =
+        await worldConnectSupabase.storage
+          .from("post-media")
+          .upload(filePath,file,{
+            contentType:file.type,
+            upsert:false
+          });
+
+      if(uploadError) throw uploadError;
+
+      const {data:urlData} =
+        worldConnectSupabase.storage
+          .from("post-media")
+          .getPublicUrl(filePath);
+
+      media = urlData.publicUrl;
+      mediaType = file.type.startsWith("video/") ? "video" : "image";
+    } else if(media) {
+      mediaType = type === "reel" ? "video" : "image";
+    }
+
+    const post = {
+      id:"post" + Date.now(),
+      userId:ME,
+      user:state.profile.name,
+      country:state.profile.country,
+      avatar:state.profile.avatar,
+      image:mediaType === "image" ? media : "",
+      videoUrl:mediaType === "video" ? media : "",
+      caption:caption,
+      baseLikes:0,
+      likes:[],
+      comments:[],
+      createdAt:Date.now()
+    };
+
+    state.posts.unshift(post);
+    saveState();
+    closeModal();
+    navigate("home");
+
+    showToast("Your post has been published!");
+
+  } catch(error) {
+    alert("Upload failed: " + error.message);
+    button.disabled = false;
+    button.textContent = "Publish " +
+      (type === "reel" ? "Reel" : "Post");
+  }
+ }
 }
 
 function submitPost(event,type){
