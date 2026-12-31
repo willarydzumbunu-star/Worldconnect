@@ -1234,16 +1234,11 @@ function viewStory(id){
  `);
 }
 
-
-async function init(){
- state.stories=state.stories.filter(
-   s=>Date.now()-s.createdAt<86400000
- );
-
+ function init(){
+ state.stories=state.stories.filter(s=>Date.now()-s.createdAt<86400000);
  saveState();
  render();
-
- await loadCloudPosts();
+  }
 }
 // WORLDConnect REAL SUPABASE AUTHENTICATION
 
