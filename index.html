@@ -943,20 +943,21 @@ async function submitPost(event,type){
   button.textContent = "Uploading...";
 
   try {
+    const {data:userData,error:userError} =
+      await worldConnectSupabase.auth.getUser();
+
+    if(userError || !userData.user){
+      throw new Error("Please log in before publishing.");
+    }
+
+    const user = userData.user;
     let mediaType = "";
 
     if(file){
-      const {data:userData,error:userError} =
-        await worldConnectSupabase.auth.getUser();
-
-      if(userError || !userData.user){
-        throw new Error("Please log in before uploading.");
-      }
-
       const extension = file.name.split(".").pop()
         .toLowerCase().replace(/[^a-z0-9]/g,"");
 
-      const filePath = userData.user.id +
+      const filePath = user.id +
         "/posts/" + Date.now() + "." + extension;
 
       const {error:uploadError} =
@@ -975,35 +976,58 @@ async function submitPost(event,type){
           .getPublicUrl(filePath);
 
       media = urlData.publicUrl;
-      mediaType = file.type.startsWith("video/") ? "video" : "image";
-    } else if(media) {
+      mediaType = file.type.startsWith("video/")
+        ? "video" : "image";
+
+    } else if(media){
       mediaType = type === "reel" ? "video" : "image";
     }
 
+    button.textContent = "Publishing...";
+
+    const {data:cloudPost,error:postError} =
+      await worldConnectSupabase
+        .from("posts")
+        .insert({
+          user_id:user.id,
+          caption:caption,
+          media_url:media || null,
+          media_type:mediaType || null,
+          user_name:state.profile.name,
+          user_country:state.profile.country,
+          user_avatar:state.profile.avatar || ""
+        })
+        .select()
+        .single();
+
+    if(postError) throw postError;
+
     const post = {
-      id:"post" + Date.now(),
-      userId:ME,
-      user:state.profile.name,
-      country:state.profile.country,
-      avatar:state.profile.avatar,
-      image:mediaType === "image" ? media : "",
-      videoUrl:mediaType === "video" ? media : "",
-      caption:caption,
+      id:cloudPost.id,
+      userId:user.id,
+      user:cloudPost.user_name,
+      country:cloudPost.user_country,
+      avatar:cloudPost.user_avatar,
+      image:cloudPost.media_type === "image"
+        ? cloudPost.media_url : "",
+      videoUrl:cloudPost.media_type === "video"
+        ? cloudPost.media_url : "",
+      caption:cloudPost.caption,
       baseLikes:0,
       likes:[],
       comments:[],
-      createdAt:Date.now()
+      createdAt:new Date(cloudPost.created_at).getTime()
     };
 
     state.posts.unshift(post);
     saveState();
+
     closeModal();
     navigate("home");
-
-    showToast("Your post has been published!");
+    showToast("Your post is now published!");
 
   } catch(error) {
-    alert("Upload failed: " + error.message);
+    alert("Publishing failed: " + error.message);
     button.disabled = false;
     button.textContent = "Publish " +
       (type === "reel" ? "Reel" : "Post");
