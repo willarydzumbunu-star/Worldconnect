@@ -515,6 +515,47 @@ function renderHome(){
    <p>Follow people to see their posts here.</p>
    <button class="primary" onclick="navigate('explore')">Discover people</button></div>
   `}`;
+ 
+async function loadCloudPosts(){
+  try {
+    const {data,error} = await worldConnectSupabase
+      .from("posts")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+    if(error) throw error;
+
+    const cloudPosts = (data || []).map(p => ({
+      id:p.id,
+      userId:p.user_id,
+      user:p.user_name || "WorldConnect Member",
+      country:p.user_country || "Worldwide",
+      avatar:p.user_avatar || "",
+      image:p.media_type === "image" ? p.media_url || "" : "",
+      videoUrl:p.media_type === "video" ? p.media_url || "" : "",
+      caption:p.caption || "",
+      baseLikes:0,
+      likes:[],
+      comments:[],
+      createdAt:new Date(p.created_at).getTime()
+    }));
+
+    const localPosts = (state.posts || []).filter(
+      p => !cloudPosts.some(c => String(c.id) === String(p.id))
+    );
+
+    state.posts = [...cloudPosts,...localPosts];
+
+    saveState();
+
+    if(typeof render === "function"){
+      render();
+    }
+
+  } catch(error) {
+    console.error("Could not load cloud posts:",error);
+    showToast("Couldn't load shared posts.");
+  }
 }
 
 function setFeedMode(mode){
@@ -1193,10 +1234,16 @@ function viewStory(id){
  `);
 }
 
-function init(){
- state.stories=state.stories.filter(s=>Date.now()-s.createdAt<86400000);
+
+async function init(){
+ state.stories=state.stories.filter(
+   s=>Date.now()-s.createdAt<86400000
+ );
+
  saveState();
  render();
+
+ await loadCloudPosts();
 }
 // WORLDConnect REAL SUPABASE AUTHENTICATION
 
