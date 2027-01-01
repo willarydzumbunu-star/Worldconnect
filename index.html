@@ -874,7 +874,57 @@ function renderSettings(){
     </div>
   `;
 }
+function openSetting(key){
+  const names = {
+    managePosts:"Manage Posts",
+    contentPreferences:"Content Preferences",
+    live:"LIVE",
+    notifications:"Notifications",
+    wellbeing:"Time and Well-being",
+    familyPairing:"Family Pairing",
+    accountInfo:"Account Information",
+    security:"Security and Permissions",
+    shareProfile:"Share Profile",
+    private:"Private Account",
+    closeFriends:"Close Friends",
+    blocked:"Blocked Accounts",
+    comments:"Comments",
+    mentions:"Mentions",
+    messages:"Direct Messages",
+    downloads:"Downloads",
+    following:"Following List",
+    likes:"Liked Posts and Videos",
+    viewers:"Viewers",
+    inbox:"Inbox and Messaging",
+    activityCentre:"Activity Centre",
+    playback:"Playback",
+    themes:"Display and Themes",
+    language:"Language",
+    accessibility:"Accessibility",
+    offlineVideos:"Offline Videos",
+    freeSpace:"Free Up Space",
+    dataSaver:"Data Saver",
+    liteMode:"Lite Mode"
+  };
 
+  if(key==="private"){
+    showModal("Private Account",`
+      <p>Control who can view your account.</p>
+      <label class="setting-row">
+        <b>Private account</b>
+        <input type="checkbox"
+          ${state.settings.private?"checked":""}
+          onchange="togglePrivacy(this.checked)">
+      </label>
+    `);
+    return;
+  }
+
+  showModal(names[key] || "Settings",`
+    <p class="subtext">Manage your ${names[key] || "WorldConnect"} preferences.</p>
+    <p>This feature is being prepared for WorldConnect.</p>
+  `);
+      }
 function togglePrivacy(value){
  state.settings.private=value;
  saveState();
