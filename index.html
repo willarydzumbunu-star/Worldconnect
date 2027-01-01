@@ -434,7 +434,7 @@ function navigate(page){
  render();
  window.scrollTo({top:0,behavior:"smooth"});
 }
- function render(){
+ async function render(){
   try {
     renderShell();
 
@@ -449,8 +449,9 @@ function navigate(page){
       settings: renderSettings
     };
 
-    document.getElementById("app").innerHTML =
-      (pages[currentPage] || renderHome)();
+    const page = await (pages[currentPage] || renderHome)();
+
+    document.getElementById("app").innerHTML = page;
 
   } catch(error) {
     console.error("WorldConnect error:", error);
