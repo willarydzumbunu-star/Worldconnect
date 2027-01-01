@@ -762,26 +762,117 @@ function renderProfile(){
 }
 
 function renderSettings(){
- return `<h1 class="page-title">Settings ⚙</h1>
-  <p class="subtext">Manage your demo experience.</p>
-  <div class="panel">
-   <div class="setting-row">
-    <div><b>Private profile (demo)</b><div class="small">This does not control online access.</div></div>
-    <input style="width:22px" type="checkbox" ${state.settings.private?"checked":""} onchange="togglePrivacy(this.checked)">
-   </div>
-   <div class="setting-row">
-    <div><b>Export demo data</b><div class="small">Download your local posts and profile.</div></div>
-    <button class="primary" onclick="exportData()">Export</button>
-   </div>
-   <div class="setting-row">
-    <div><b>Reset demo</b><div class="small">Restore sample data on this browser.</div></div>
-    <button class="primary" style="background:#9e3458" onclick="resetData()">Reset</button>
-   </div>
-  </div>
-  <div class="panel" style="margin-top:15px">
-   <h3>About WorldConnect</h3>
-   <p class="subtext">This is a browser prototype. Real registration, online uploads, shared posts, cross-device messaging and server-side privacy will be added with a secure backend.</p>
-  </div>`;
+  const sections = [
+    {
+      title:"Activity",
+      icon:"📊",
+      items:[
+        ["Manage posts","managePosts"],
+        ["Content preferences","contentPreferences"],
+        ["LIVE","live"],
+        ["Notifications","notifications"],
+        ["Time and well-being","wellbeing"],
+        ["Family pairing","familyPairing"]
+      ]
+    },
+    {
+      title:"Account",
+      icon:"👤",
+      items:[
+        ["Account information","accountInfo"],
+        ["Security and permissions","security"],
+        ["Share profile","shareProfile"]
+      ]
+    },
+    {
+      title:"Visibility and Privacy",
+      icon:"🔒",
+      items:[
+        ["Private account","private"],
+        ["Close Friends","closeFriends"],
+        ["Blocked accounts","blocked"]
+      ]
+    },
+    {
+      title:"Interactions",
+      icon:"💬",
+      items:[
+        ["Comments","comments"],
+        ["Mentions","mentions"],
+        ["Direct messages","messages"],
+        ["Downloads","downloads"],
+        ["Following list","following"],
+        ["Liked posts and videos","likes"],
+        ["Viewers","viewers"]
+      ]
+    },
+    {
+      title:"Content and Display",
+      icon:"🎨",
+      items:[
+        ["Inbox and messaging","inbox"],
+        ["Activity centre","activityCentre"],
+        ["Playback","playback"],
+        ["Display and themes","themes"],
+        ["Language","language"],
+        ["Accessibility","accessibility"]
+      ]
+    },
+    {
+      title:"Cache and Cellular",
+      icon:"📱",
+      items:[
+        ["Offline videos","offlineVideos"],
+        ["Free up space","freeSpace"],
+        ["Data saver","dataSaver"],
+        ["Lite mode","liteMode"]
+      ]
+    }
+  ];
+
+  return `
+    <h1 class="page-title">Settings and Privacy ⚙️</h1>
+    <p class="subtext">Manage your WorldConnect experience.</p>
+
+    ${sections.map(section=>`
+      <div class="panel" style="margin-bottom:15px">
+        <h3>${section.icon} ${section.title}</h3>
+        ${section.items.map(item=>`
+          <div class="setting-row">
+            <div><b>${item[0]}</b></div>
+            <button class="secondary"
+              onclick="openSetting('${item[1]}')">
+              Open →
+            </button>
+          </div>
+        `).join("")}
+      </div>
+    `).join("")}
+
+    <div class="panel">
+      <h3>🛟 Support and Login</h3>
+      <div class="setting-row">
+        <b>Help Centre</b>
+        <button class="secondary" onclick="showToast('Help Centre coming soon')">Open</button>
+      </div>
+      <div class="setting-row">
+        <b>Privacy Centre</b>
+        <button class="secondary" onclick="showToast('Privacy Centre coming soon')">Open</button>
+      </div>
+      <div class="setting-row">
+        <b>Terms and Policies</b>
+        <button class="secondary" onclick="showToast('Terms coming soon')">Open</button>
+      </div>
+      <div class="setting-row">
+        <b>Export demo data</b>
+        <button class="primary" onclick="exportData()">Export</button>
+      </div>
+      <div class="setting-row">
+        <b>Reset demo data</b>
+        <button class="primary" onclick="resetData()">Reset</button>
+      </div>
+    </div>
+  `;
 }
 
 function togglePrivacy(value){
