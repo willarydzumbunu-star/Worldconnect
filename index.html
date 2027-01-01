@@ -765,7 +765,40 @@ async function renderMessages(){
   currentPage = "messages";
   render();
    }
+let messageSubscription = null;
 
+function subscribeToMessages(){
+  if(messageSubscription){
+    worldConnectSupabase.removeChannel(messageSubscription);
+    messageSubscription = null;
+  }
+
+  if(!activeChat) return;
+
+  messageSubscription = worldConnectSupabase
+    .channel("worldconnect-chat-" + activeChat)
+    .on(
+      "postgres_changes",
+      {
+        event:"INSERT",
+        schema:"public",
+        table:"direct_messages",
+        filter:"receiver_id=eq." + ME
+      },
+      () => render()
+    )
+    .on(
+      "postgres_changes",
+      {
+        event:"INSERT",
+        schema:"public",
+        table:"direct_messages",
+        filter:"sender_id=eq." + ME
+      },
+      () => render()
+    )
+    .subscribe();
+         }
 async function sendMessage(event){
   event.preventDefault();
 
