@@ -515,7 +515,7 @@ function renderHome(){
    <p>Follow people to see their posts here.</p>
    <button class="primary" onclick="navigate('explore')">Discover people</button></div>
   `}`;
- 
+}
 async function loadCloudPosts(){
   try {
     const {data,error} = await worldConnectSupabase
@@ -939,7 +939,7 @@ async function submitPost(event,type){
     showToast("Please write a caption.");
     return;
   }
-}
+
   if(file && media){
     showToast("Choose a file or a URL, not both.");
     return;
@@ -1242,7 +1242,7 @@ function viewStory(id){
   render();
   loadCloudPosts();
    }
-}
+ 
 // WORLDConnect REAL SUPABASE AUTHENTICATION
 
 const worldConnectSupabase = window.supabase.createClient(
