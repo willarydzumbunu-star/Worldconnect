@@ -1006,31 +1006,103 @@ function renderSaved(){
   `}`;
 }
 
+
 function renderProfile(){
  const mine=state.posts.filter(p=>p.userId===ME);
- return `<div class="profile-cover"></div>
-  <div class="profile-top">
-   <img class="profile-large" src="${esc(state.profile.avatar)}" alt="">
-   <button class="primary" style="float:right;margin-top:12px" onclick="openEditProfile()">Edit Profile</button>
-   <h2>${esc(state.profile.name)}</h2>
-   <div class="subtext">${esc(state.profile.country)}</div>
-   <p class="subtext">${esc(state.profile.bio)}</p>
-   <div class="profile-counts">
-    <div><strong>${mine.length}</strong>Posts</div>
-    <div><strong>0</strong>Followers</div>
-    <div><strong>${state.following.length}</strong>Following</div>
+
+ return `
+  <div class="profile-cover" style="
+   height:150px;
+   border-radius:18px;
+   background:linear-gradient(135deg,#172554,#4f46e5,#a21caf);
+   position:relative">
+   <div style="position:absolute;bottom:12px;left:15px;color:white;font-weight:bold">
+    🌍 CONNECT BEYOND BORDERS
    </div>
   </div>
-  <div class="feed-tabs"><button class="tab active">Posts</button></div>
-  <div class="grid-posts">
-   ${mine.map(p=>`
-    <div class="grid-post" onclick="openPost('${p.id}')">
-     ${p.videoUrl?
-      `<video src="${esc(safeUrl(p.videoUrl))}" muted></video>`:
-      `<img src="${esc(safeUrl(p.image))}" alt="">`}
+
+  <div class="profile-top" style="position:relative;padding-top:10px">
+
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <img class="profile-large"
+     src="${esc(state.profile.avatar)}"
+     alt="Profile picture"
+     style="border:4px solid var(--bg,#090b14);margin-top:-45px">
+
+    <button class="primary"
+     onclick="openEditProfile()">
+     ✏️ Edit Profile
+    </button>
+   </div>
+
+   <h2 style="margin-top:12px">
+    ${esc(state.profile.name)}
+    <span title="WorldConnect member">🌍</span>
+   </h2>
+
+   <div class="subtext">📍 ${esc(state.profile.country)}</div>
+
+   <p style="line-height:1.6">
+    ${esc(state.profile.bio||"Welcome to my WorldConnect profile!")}
+   </p>
+
+   <div class="panel" style="
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    text-align:center;
+    gap:8px;
+    margin:18px 0">
+
+    <div>
+     <strong style="font-size:20px">${mine.length}</strong>
+     <div class="small">Posts</div>
     </div>
-   `).join("")||'<p class="small">Your posts will appear here.</p>'}
-  </div>`;
+
+    <div>
+     <strong style="font-size:20px">—</strong>
+     <div class="small">Followers</div>
+    </div>
+
+    <div>
+     <strong style="font-size:20px">${state.following.length}</strong>
+     <div class="small">Following</div>
+    </div>
+
+   </div>
+
+   <div class="panel" style="margin-bottom:18px">
+    <h3>✨ About my world</h3>
+    <p class="small">
+     Sharing moments, discovering cultures and connecting with people around the globe.
+    </p>
+   </div>
+
+   <h3>📸 My Posts</h3>
+
+   <div class="feed-tabs">
+    <button class="tab active">All Posts</button>
+   </div>
+
+   <div class="grid-posts">
+    ${mine.map(p=>`
+     <div class="grid-post" onclick="openPost('${p.id}')">
+      ${p.videoUrl?
+       `<video src="${esc(safeUrl(p.videoUrl))}" muted playsinline></video>`:
+       `<img src="${esc(safeUrl(p.image))}" alt="Post">`}
+     </div>
+    `).join("")||`
+     <div class="empty" style="grid-column:1/-1">
+      <div class="big">📸</div>
+      <h3>Your story starts here</h3>
+      <p>Share your first moment with the world.</p>
+      <button class="primary" onclick="openCreate('post')">
+       ＋ Create a post
+      </button>
+     </div>
+    `}
+   </div>
+  </div>
+ `;
 }
 
 function renderSettings(){
