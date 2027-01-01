@@ -692,7 +692,28 @@ function renderMessages(){
   </div>
   <p class="small">These messages stay in this browser. They are not delivered to other people yet.</p>`;
 }
+async function loadChatMembers(){
+  const {data:userData,error:userError} =
+    await worldConnectSupabase.auth.getUser();
 
+  if(userError || !userData.user){
+    showToast("Please log in first.");
+    return [];
+  }
+
+  const {data,error} = await worldConnectSupabase
+    .from("profiles")
+    .select("id,display_name")
+    .neq("id",userData.user.id)
+    .order("display_name");
+
+  if(error){
+    showToast("Could not load members: " + error.message);
+    return [];
+  }
+
+  return data || [];
+}
 function openChat(name){
  activeChat=name;
  render();
