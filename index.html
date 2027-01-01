@@ -281,20 +281,31 @@ function initialState(){
 }
 
 function loadState(){
- try{
-  const raw=localStorage.getItem(STORAGE_KEY);
-  if(!raw)return initialState();
-  const data=JSON.parse(raw);
-  const base=initialState();
-  return {
-   ...base,
-   ...data,
-   profile:{...base.profile,...(data.profile||{})},
-   settings:{...base.settings,...(data.settings||{})}
-  };
- }catch(error){
-  return initialState();
- }
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+
+    if (!raw) return initialState();
+
+    const data = JSON.parse(raw);
+    const base = initialState();
+
+    return {
+      ...base,
+      ...data,
+      posts: Array.isArray(data.posts) ? data.posts : base.posts,
+      stories: Array.isArray(data.stories) ? data.stories : base.stories,
+      following: Array.isArray(data.following) ? data.following : [],
+      saved: Array.isArray(data.saved) ? data.saved : [],
+      notifications: Array.isArray(data.notifications) ? data.notifications : [],
+      messages: Array.isArray(data.messages) ? data.messages : base.messages,
+      profile: {...base.profile, ...(data.profile || {})},
+      settings: {...base.settings, ...(data.settings || {})}
+    };
+
+  } catch(error) {
+    console.error("Saved data error:", error);
+    return initialState();
+  }
 }
 
 let state=loadState();
