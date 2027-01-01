@@ -939,7 +939,7 @@ async function submitPost(event,type){
     showToast("Please write a caption.");
     return;
   }
-
+}
   if(file && media){
     showToast("Choose a file or a URL, not both.");
     return;
@@ -1235,10 +1235,13 @@ function viewStory(id){
 }
 
  function init(){
- state.stories=state.stories.filter(s=>Date.now()-s.createdAt<86400000);
- saveState();
- render();
-  }
+  state.stories=state.stories.filter(
+    s=>Date.now()-s.createdAt<86400000
+  );
+  saveState();
+  render();
+  loadCloudPosts();
+   }
 }
 // WORLDConnect REAL SUPABASE AUTHENTICATION
 
