@@ -587,25 +587,53 @@ function setFeedMode(mode){
  render();
 }
 
+
 function renderExplore(){
- return `<h1 class="page-title">Explore 🌍</h1>
-  <p class="subtext">Discover people, places and ideas around the world.</p>
-  <input class="form-input" id="exploreSearch" placeholder="Search names, countries, captions and hashtags..." oninput="filterExplore(this.value)">
-  <h3>People to discover</h3>
-  <div class="grid-posts" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:20px">
+ return `
+  <h1 class="page-title">Explore 🌍</h1>
+  <p class="subtext">Discover what's happening across the world.</p>
+
+  <div class="panel" style="margin-bottom:18px;background:linear-gradient(135deg,#172554,#312e81,#581c87)">
+   <h2>✨ Discover Beyond Borders</h2>
+   <p>Find new friends, explore cultures and share your world.</p>
+   <div class="small">Your world. Your people. Your stories.</div>
+  </div>
+
+  <input class="form-input" id="exploreSearch"
+   placeholder="🔍 Search people, countries, posts..."
+   oninput="filterExplore(this.value)">
+
+  <h3 style="margin-top:22px">🔥 Trending Topics</h3>
+  <div style="display:flex;gap:9px;overflow-x:auto;padding:8px 0 15px">
+   ${["#WorldConnect","#Travel","#Music","#Technology","#Fashion","#Culture","#Photography"].map(tag=>`
+    <button class="follow-btn"
+     onclick="document.getElementById('exploreSearch').value='${tag}';filterExplore('${tag}')">
+     ${tag}
+    </button>
+   `).join("")}
+  </div>
+
+  <h3>🌟 People to Discover</h3>
+  <div class="grid-posts" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:22px">
    ${people.map(p=>`
-    <div class="panel" style="display:flex;gap:9px;align-items:center;padding:10px">
+    <div class="panel" style="display:flex;gap:9px;align-items:center;padding:12px">
      <img class="avatar" src="${esc(p.avatar)}" alt="">
-     <div style="min-width:0">
+     <div style="min-width:0;flex:1">
       <b style="font-size:12px">${esc(p.name)}</b>
-      <div class="small">${esc(p.country)}</div>
-      <button class="follow-btn" onclick="toggleFollow('${p.id}')">${state.following.includes(p.id)?"Following":"＋ Follow"}</button>
+      <div class="small">📍 ${esc(p.country)}</div>
+      <button class="follow-btn" onclick="toggleFollow('${p.id}')">
+       ${state.following.includes(p.id)?"Following":"＋ Follow"}
+      </button>
      </div>
     </div>
    `).join("")}
   </div>
-  <h3>Community posts</h3>
-  <div class="grid-posts" id="exploreGrid">${explorePostGrid(state.posts)}</div>`;
+
+  <h3>🌎 Popular Community Posts</h3>
+  <div class="grid-posts" id="exploreGrid">
+   ${explorePostGrid(state.posts)}
+  </div>
+ `;
 }
 
 function explorePostGrid(posts){
