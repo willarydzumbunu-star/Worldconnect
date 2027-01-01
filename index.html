@@ -1333,9 +1333,13 @@ async function worldConnectAuth() {
 async function updateWorldConnectAuth() {
   const { data } = await worldConnectSupabase.auth.getSession();
 
+  ME = data.session?.user?.id || "me";
+
   authButton.textContent = data.session
     ? "My Account"
     : "Sign Up / Login";
+
+  render();
 }
 
 authButton.addEventListener("click", worldConnectAuth);
