@@ -423,21 +423,33 @@ function navigate(page){
  render();
  window.scrollTo({top:0,behavior:"smooth"});
 }
+ function render(){
+  try {
+    renderShell();
 
-function render(){
- renderShell();
- const pages={
-  home:renderHome,
-  explore:renderExplore,
-  reels:renderReels,
-  messages:renderMessages,
-  notifications:renderNotifications,
-  saved:renderSaved,
-  profile:renderProfile,
-  settings:renderSettings
- };
- document.getElementById("app").innerHTML=(pages[currentPage]||renderHome)();
-}
+    const pages = {
+      home: renderHome,
+      explore: renderExplore,
+      reels: renderReels,
+      messages: renderMessages,
+      notifications: renderNotifications,
+      saved: renderSaved,
+      profile: renderProfile,
+      settings: renderSettings
+    };
+
+    document.getElementById("app").innerHTML =
+      (pages[currentPage] || renderHome)();
+
+  } catch(error) {
+    console.error("WorldConnect error:", error);
+
+    document.getElementById("app").innerHTML =
+      "<div style='padding:20px;color:white'>" +
+      "<h3>WorldConnect Error</h3>" +
+      "<p>" + String(error.message) + "</p></div>";
+  }
+ }
 
 function renderStories(){
  const fresh=state.stories.filter(s=>Date.now()-s.createdAt<86400000);
