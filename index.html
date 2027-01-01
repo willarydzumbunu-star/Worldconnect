@@ -762,20 +762,6 @@ async function renderMessages(){
   `;
 }
 
-
-  const {data,error} = await worldConnectSupabase
-    .from("profiles")
-    .select("id,display_name")
-    .neq("id",userData.user.id)
-    .order("display_name");
-
-  if(error){
-    showToast("Could not load members: " + error.message);
-    return [];
-  }
-
-  return data || [];
-}
  function openChat(userId){
   activeChat = userId;
   currentPage = "messages";
