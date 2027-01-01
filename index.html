@@ -1333,7 +1333,22 @@ async function saveProfile(event){
 
     state.profile.bio =
       document.getElementById("editBio").value.trim();
+const {data: profileUser, error: profileUserError} =
+  await worldConnectSupabase.auth.getUser();
 
+if(profileUserError) throw profileUserError;
+
+if(profileUser.user){
+  const {error: profileError} =
+    await worldConnectSupabase
+      .from("profiles")
+      .upsert({
+        id: profileUser.user.id,
+        display_name: state.profile.name || "WorldConnect Member"
+      });
+
+  if(profileError) throw profileError;
+ }
     state.posts.forEach(p => {
       if(p.userId === ME){
         p.user = state.profile.name;
