@@ -720,10 +720,11 @@ async function loadChatMembers(){
 
   return data || [];
 }
-function openChat(name){
- activeChat=name;
- render();
-}
+ function openChat(userId){
+  activeChat = userId;
+  currentPage = "messages";
+  render();
+   }
 
 function sendMessage(event){
  event.preventDefault();
