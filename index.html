@@ -664,40 +664,7 @@ function renderReels(){
   `}`;
 }
 
-async function renderMessages(){
-  const members = await loadChatMembers();
 
-  const selected = members.find(m => m.id === activeChat);
-
-  return `
-    <h1 class="page-title">Messages ✉</h1>
-    <p class="subtext">Connect with people around the world.</p>
-
-    <div class="panel">
-      <h3>WorldConnect Members</h3>
-
-      ${members.map(m => `
-        <button class="chat-person"
-          onclick="openChat('${m.id}')">
-          ${esc(m.display_name)}
-        </button>
-      `).join("") || "<p>No other members have registered yet.</p>"}
-    </div>
-
-    ${selected ? `
-      <div class="panel chat-window">
-        <h3>${esc(selected.display_name)}</h3>
-        <div id="chatMessages" class="chat-messages">
-          <p>Conversation ready. Next we'll load messages.</p>
-        </div>
-        <form class="message-form" onsubmit="sendMessage(event)">
-          <input id="chatInput" placeholder="Write a message..." required maxlength="500">
-          <button class="primary">Send</button>
-        </form>
-      </div>
-    ` : ""}
-  `;
-}
 async function loadChatMembers(){
   const {data:userData,error:userError} =
     await worldConnectSupabase.auth.getUser();
@@ -706,6 +673,79 @@ async function loadChatMembers(){
     showToast("Please log in first.");
     return [];
   }
+
+async function renderMessages(){
+  const members = await loadChatMembers();
+
+  const {data:userData} =
+    await worldConnectSupabase.auth.getUser();
+
+  if(!userData.user){
+    return `<h1 class="page-title">Messages ✉</h1>
+      <p>Please log in to use messaging.</p>`;
+  }
+
+  const me = userData.user.id;
+  const selected = members.find(m => m.id === activeChat);
+
+  let messages = [];
+
+  if(selected){
+    const {data,error} = await worldConnectSupabase
+      .from("direct_messages")
+      .select("*")
+      .or(
+        `and(sender_id.eq.${me},receiver_id.eq.${activeChat}),and(sender_id.eq.${activeChat},receiver_id.eq.${me})`
+      )
+      .order("created_at",{ascending:true});
+
+    if(error){
+      return `<h1>Messages</h1>
+        <p>Could not load messages: ${esc(error.message)}</p>`;
+    }
+
+    messages = data || [];
+  }
+
+  return `
+    <h1 class="page-title">Messages ✉</h1>
+    <p class="subtext">Connect with people around the world.</p>
+
+    <div class="panel">
+      <h3>WorldConnect Members</h3>
+      ${members.map(m => `
+        <button class="chat-person"
+          onclick="openChat('${m.id}')">
+          ${esc(m.display_name)}
+        </button>
+      `).join("") || "<p>No other members registered yet.</p>"}
+    </div>
+
+    ${selected ? `
+      <div class="panel chat-window">
+        <h3>${esc(selected.display_name)}</h3>
+
+        <div id="chatMessages" class="chat-messages">
+          ${messages.map(m => `
+            <div class="bubble ${m.sender_id===me?"mine":""}">
+              ${esc(m.content)}
+              <div class="small">
+                ${new Date(m.created_at).toLocaleString()}
+              </div>
+            </div>
+          `).join("") || "<p>Start your conversation!</p>"}
+        </div>
+
+        <form class="message-form" onsubmit="sendMessage(event)">
+          <input id="chatInput"
+            placeholder="Write a message..."
+            required maxlength="500">
+          <button class="primary">Send</button>
+        </form>
+      </div>
+    ` : ""}
+  `;
+}
 
   const {data,error} = await worldConnectSupabase
     .from("profiles")
