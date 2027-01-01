@@ -689,6 +689,7 @@ async function loadChatMembers(){
   return data || [];
 }
 
+
 async function renderMessages(){
   const members = await loadChatMembers();
 
@@ -701,6 +702,35 @@ async function renderMessages(){
   }
 
   const me = userData.user.id;
+
+  // Load recent conversations
+  const {data:recentMessages,error:recentError} =
+    await worldConnectSupabase
+      .from("direct_messages")
+      .select("sender_id,receiver_id,created_at")
+      .or(`sender_id.eq.${me},receiver_id.eq.${me}`)
+      .order("created_at",{ascending:false});
+
+  if(recentError){
+    console.error(recentError);
+  }
+
+  const recentIds = [];
+
+  (recentMessages || []).forEach(message => {
+    const otherId = message.sender_id === me
+      ? message.receiver_id
+      : message.sender_id;
+
+    if(!recentIds.includes(otherId)){
+      recentIds.push(otherId);
+    }
+  });
+
+  const recentMembers = recentIds
+    .map(id => members.find(m => m.id === id))
+    .filter(Boolean);
+
   const selected = members.find(m => m.id === activeChat);
 
   let messages = [];
@@ -727,7 +757,19 @@ async function renderMessages(){
     <p class="subtext">Connect with people around the world.</p>
 
     <div class="panel">
-      <h3>WorldConnect Members</h3>
+      <h3>Recent Conversations</h3>
+
+      ${recentMembers.map(m => `
+        <button class="chat-person"
+          onclick="openChat('${m.id}')">
+          💬 ${esc(m.display_name)}
+        </button>
+      `).join("") || "<p>No conversations yet. Start chatting!</p>"}
+    </div>
+
+    <div class="panel" style="margin-top:15px">
+      <h3>Discover Members 🌍</h3>
+
       ${members.map(m => `
         <button class="chat-person"
           onclick="openChat('${m.id}')">
@@ -737,7 +779,7 @@ async function renderMessages(){
     </div>
 
     ${selected ? `
-      <div class="panel chat-window">
+      <div class="panel chat-window" style="margin-top:15px">
         <h3>${esc(selected.display_name)}</h3>
 
         <div id="chatMessages" class="chat-messages">
