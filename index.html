@@ -726,14 +726,38 @@ async function loadChatMembers(){
   render();
    }
 
-function sendMessage(event){
- event.preventDefault();
- const input=document.getElementById("chatInput");
- const text=input.value.trim();
- if(!text)return;
- state.messages.push({from:ME,to:activeChat,text,time:Date.now()});
- saveState();
- render();
+async function sendMessage(event){
+  event.preventDefault();
+
+  const input = document.getElementById("chatInput");
+  const text = input.value.trim();
+
+  if(!text || !activeChat) return;
+
+  const {data:userData,error:userError} =
+    await worldConnectSupabase.auth.getUser();
+
+  if(userError || !userData.user){
+    showToast("Please log in first.");
+    return;
+  }
+
+  const {error} = await worldConnectSupabase
+    .from("direct_messages")
+    .insert({
+      sender_id: userData.user.id,
+      receiver_id: activeChat,
+      content: text
+    });
+
+  if(error){
+    showToast("Message failed: " + error.message);
+    return;
+  }
+
+  input.value = "";
+  showToast("Message sent!");
+  render();
 }
 
 function renderNotifications(){
