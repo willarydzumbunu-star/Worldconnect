@@ -777,67 +777,59 @@ function runSearch(){
  const input=document.getElementById("exploreSearch");
  if(input){
   input.value=query;
-  filterExplore(query);
  }
-}
-
 
 function renderReels(){
  const reels=state.posts.filter(p=>p.videoUrl&&safeUrl(p.videoUrl));
 
  return `
-  <h1 class="page-title">World Reels 🎬</h1>
-  <p class="subtext">Discover amazing moments from around the world.</p>
+  <h1 class="page-title">World Reels</h1>
+  <p class="subtext">Watch the world. Share your moments.</p>
 
-  <div class="panel" style="
-   background:linear-gradient(135deg,#172554,#701a75);
-   margin-bottom:16px">
-   <h2>🌍 Your world in motion</h2>
-   <p>Watch, create and share unforgettable moments.</p>
-   <button class="primary" onclick="openCreate('reel')">
-    ＋ Create a Reel
-   </button>
-  </div>
+  <button class="primary" onclick="openCreate('reel')">
+   ＋ Create a Reel
+  </button>
 
-  <div style="display:flex;justify-content:space-between;align-items:center;margin:15px 0">
-   <h3>🔥 Discover Reels</h3>
-   <span class="small">${reels.length} videos</span>
-  </div>
+  <div class="reels-feed">
+   ${reels.length?reels.map(p=>`
+    <div class="reel-item">
 
-  ${reels.length?reels.map(p=>`
-   <div class="reel-card" style="position:relative;margin-bottom:20px">
-    <video
-     src="${esc(safeUrl(p.videoUrl))}"
-     controls playsinline loop
-     preload="metadata"
-     style="width:100%;display:block;object-fit:cover">
-    </video>
+     <video
+      src="${esc(safeUrl(p.videoUrl))}"
+      controls
+      playsinline
+      loop
+      preload="metadata"
+      class="reel-video">
+     </video>
 
-    <div class="reel-overlay"></div>
+     <div class="reel-details">
+      <div>
+       <b>${esc(p.user)}</b>
+       <div class="small">📍 ${esc(p.country)}</div>
+       <p>${esc(p.caption)}</p>
+      </div>
 
-    <div class="reel-info">
-     <b>🌟 ${esc(p.user)}</b>
-     <p>${esc(p.caption)}</p>
-     <small>📍 ${esc(p.country)}</small>
+      <div class="reel-actions">
+       <button onclick="toggleLike('${p.id}')">♥ Like</button>
+       <button onclick="openComments('${p.id}')">💬 Comment</button>
+       <button onclick="sharePost('${p.id}')">↗ Share</button>
+       <button onclick="toggleFollow('${p.userId}')">＋ Follow</button>
+      </div>
+     </div>
+
     </div>
-
-    <div class="reel-side">
-     <button onclick="toggleLike('${p.id}')">♥</button>
-     <button onclick="openComments('${p.id}')">💬</button>
-     <button onclick="sharePost('${p.id}')">↗</button>
-     <button onclick="navigate('profile')">👤</button>
+   `).join(""):`
+    <div class="empty">
+     <div class="big">🎬</div>
+     <h3>No Reels yet</h3>
+     <p>Be the first to share a video!</p>
+     <button class="primary" onclick="openCreate('reel')">
+      Create your first Reel
+     </button>
     </div>
-   </div>
-  `).join(""):`
-   <div class="empty" style="margin-top:20px">
-    <div class="big">🎬</div>
-    <h3>Your Reels space</h3>
-    <p>Be the first to share a video with the WorldConnect community!</p>
-    <button class="primary" onclick="openCreate('reel')">
-     Create your first Reel
-    </button>
-   </div>
-  `}
+   `}
+  </div>
  `;
 }
 
