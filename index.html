@@ -522,24 +522,67 @@ function renderPost(post){
  </article>`;
 }
 
+
 function renderHome(){
  let list=[...state.posts].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
  if(feedMode==="following"){
   list=list.filter(p=>p.userId===ME||state.following.includes(p.userId));
  }
- return `<h1 class="page-title">Home</h1>
-  <p class="subtext">Your window to the world.</p>
-  ${renderStories()}
-  <div class="feed-tabs">
-   <button class="tab ${feedMode==="for-you"?"active":""}" onclick="setFeedMode('for-you')">For You</button>
-   <button class="tab ${feedMode==="following"?"active":""}" onclick="setFeedMode('following')">Following</button>
+
+ return `
+  <h1 class="page-title">WorldConnect 🌍</h1>
+  <p class="subtext">Your world. Your people. Your stories.</p>
+
+  <div class="panel" style="
+   background:linear-gradient(135deg,#172554,#312e81,#701a75);
+   padding:20px;margin-bottom:18px">
+   <div class="small">WELCOME TO YOUR GLOBAL COMMUNITY</div>
+   <h2 style="margin:10px 0">Connect Beyond Borders ✨</h2>
+   <p>Discover people, share your moments and make connections worldwide.</p>
+   <button class="primary" onclick="navigate('explore')">
+    Explore the world 🌎
+   </button>
   </div>
+
+  <div class="panel" style="margin-bottom:18px">
+   <h3>What's happening? ✍️</h3>
+   <button class="primary" style="width:100%"
+    onclick="openCreate('post')">
+    ＋ Create a post
+   </button>
+  </div>
+
+  ${renderStories()}
+
+  <h3 style="margin-top:20px">🔥 Trending Topics</h3>
+  <div style="display:flex;gap:8px;overflow-x:auto;padding:8px 0 15px">
+   ${["#WorldConnect","#Travel","#Technology","#Music","#Fashion","#Culture"].map(tag=>`
+    <button class="follow-btn"
+     onclick="navigate('explore')">${tag}</button>
+   `).join("")}
+  </div>
+
+  <div class="feed-tabs">
+   <button class="tab ${feedMode==="for-you"?"active":""}"
+    onclick="setFeedMode('for-you')">For You ✨</button>
+   <button class="tab ${feedMode==="following"?"active":""}"
+    onclick="setFeedMode('following')">Following 👥</button>
+  </div>
+
   ${list.length?list.map(renderPost).join(""):`
-   <div class="empty"><div class="big">🌍</div><h3>Your world is waiting</h3>
-   <p>Follow people to see their posts here.</p>
-   <button class="primary" onclick="navigate('explore')">Discover people</button></div>
-  `}`;
+   <div class="empty">
+    <div class="big">🌍</div>
+    <h3>Your world is waiting</h3>
+    <p>Follow people to see their posts here.</p>
+    <button class="primary" onclick="navigate('explore')">
+     Discover people
+    </button>
+   </div>
+  `}
+ `;
 }
+
 async function loadCloudPosts(){
   try {
     const {data,error} = await worldConnectSupabase
