@@ -663,34 +663,39 @@ function renderReels(){
   `}`;
 }
 
-function renderMessages(){
- const names=["Alex Morgan","Maria Silva","James Kim","Sophia Williams"];
- const selected=names.includes(activeChat)?activeChat:"Alex Morgan";
- const chat=state.messages.filter(m=>
-  (m.from===selected&&m.to===ME)||(m.from===ME&&m.to===selected)
- );
- return `<h1 class="page-title">Messages ✉</h1>
-  <p class="subtext">Your demo inbox.</p>
-  <div class="panel message-layout">
-   <div>${names.map(n=>`
-    <button class="chat-person" onclick="openChat('${n}')">${n}</button>
-   `).join("")}</div>
-   <div class="chat-window">
-    <b>${esc(selected)}</b>
-    <div class="chat-messages" id="chatMessages">
-     ${chat.map(m=>`
-      <div class="bubble ${m.from===ME?"mine":""}">
-       ${esc(m.text)}<div class="small">${timeAgo(m.time)}</div>
-      </div>
-     `).join("")||'<p class="small">Start a conversation.</p>'}
+async function renderMessages(){
+  const members = await loadChatMembers();
+
+  const selected = members.find(m => m.id === activeChat);
+
+  return `
+    <h1 class="page-title">Messages ✉</h1>
+    <p class="subtext">Connect with people around the world.</p>
+
+    <div class="panel">
+      <h3>WorldConnect Members</h3>
+
+      ${members.map(m => `
+        <button class="chat-person"
+          onclick="openChat('${m.id}')">
+          ${esc(m.display_name)}
+        </button>
+      `).join("") || "<p>No other members have registered yet.</p>"}
     </div>
-    <form class="message-form" onsubmit="sendMessage(event)">
-     <input id="chatInput" placeholder="Write a message..." required maxlength="500">
-     <button class="primary">Send</button>
-    </form>
-   </div>
-  </div>
-  <p class="small">These messages stay in this browser. They are not delivered to other people yet.</p>`;
+
+    ${selected ? `
+      <div class="panel chat-window">
+        <h3>${esc(selected.display_name)}</h3>
+        <div id="chatMessages" class="chat-messages">
+          <p>Conversation ready. Next we'll load messages.</p>
+        </div>
+        <form class="message-form" onsubmit="sendMessage(event)">
+          <input id="chatInput" placeholder="Write a message..." required maxlength="500">
+          <button class="primary">Send</button>
+        </form>
+      </div>
+    ` : ""}
+  `;
 }
 async function loadChatMembers(){
   const {data:userData,error:userError} =
