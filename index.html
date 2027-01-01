@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+²<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -771,13 +771,16 @@ function filterExplore(query){
  grid.innerHTML=explorePostGrid(list);
 }
 
-function runSearch(){
+async function runSearch(){
  const query=document.getElementById("globalSearch").value.trim();
- navigate("explore");
+ currentPage="explore";
+ await render();
  const input=document.getElementById("exploreSearch");
  if(input){
   input.value=query;
+  filterExplore(query);
  }
+}
 
 function renderReels(){
  const reels=state.posts.filter(p=>p.videoUrl&&safeUrl(p.videoUrl));
